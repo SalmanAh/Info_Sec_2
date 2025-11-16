@@ -1,8 +1,11 @@
 
 # SecureChat – Assignment #2 (CS-3002 Information Security, Fall 2025)
 
-This repository is the **official code skeleton** for your Assignment #2.  
-You will build a **console-based, PKI-enabled Secure Chat System** in **Python**, demonstrating how cryptographic primitives combine to achieve:
+**Student:** Salman Ahmed  
+**Roll Number:** 22I-0743  
+**GitHub Repository:** [Your Fork URL Here]
+
+This is a **console-based, PKI-enabled Secure Chat System** in **Python**, demonstrating how cryptographic primitives combine to achieve:
 
 **Confidentiality, Integrity, Authenticity, and Non-Repudiation (CIANR)**.
 
@@ -48,37 +51,75 @@ securechat-skeleton/
 
 ## ⚙️ Setup Instructions
 
-1. **Fork this repository** to your own GitHub account(using official nu email).  
-   All development and commits must be performed in your fork.
+### Quick Setup (Windows)
+```cmd
+setup.bat
+```
 
-2. **Set up environment**:
+### Quick Setup (Linux/Mac)
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+### Manual Setup
+
+1. **Create virtual environment**:
    ```bash
-   python3 -m venv .venv && source .venv/bin/activate
+   python -m venv .venv
+   # Windows:
+   .venv\Scripts\activate
+   # Linux/Mac:
+   source .venv/bin/activate
+   ```
+
+2. **Install dependencies**:
+   ```bash
    pip install -r requirements.txt
-   cp .env.example .env
    ```
 
-3. **Initialize MySQL** (recommended via Docker):
+3. **Configure environment**:
    ```bash
-   docker run -d --name securechat-db        -e MYSQL_ROOT_PASSWORD=rootpass        -e MYSQL_DATABASE=securechat        -e MYSQL_USER=scuser        -e MYSQL_PASSWORD=scpass        -p 3306:3306 mysql:8
+   cp .env.example .env
+   # Edit .env if needed (default values should work)
    ```
 
-4. **Create tables**:
+4. **Start MySQL** (using Docker - recommended):
+   ```bash
+   docker run -d --name securechat-db \
+     -e MYSQL_ROOT_PASSWORD=rootpass \
+     -e MYSQL_DATABASE=securechat \
+     -e MYSQL_USER=scuser \
+     -e MYSQL_PASSWORD=scpass \
+     -p 3306:3306 mysql:8
+   ```
+
+5. **Initialize database**:
    ```bash
    python -m app.storage.db --init
    ```
 
-5. **Generate certificates** (after implementing the scripts):
+6. **Generate PKI certificates**:
    ```bash
+   # Generate Root CA
    python scripts/gen_ca.py --name "FAST-NU Root CA"
+   
+   # Generate server certificate
    python scripts/gen_cert.py --cn server.local --out certs/server
+   
+   # Generate client certificate
    python scripts/gen_cert.py --cn client.local --out certs/client
    ```
 
-6. **Run components** (after implementation):
+7. **Run the system**:
+   
+   Terminal 1 (Server):
    ```bash
    python -m app.server
-   # in another terminal:
+   ```
+   
+   Terminal 2 (Client):
+   ```bash
    python -m app.client
    ```
 
@@ -92,6 +133,81 @@ securechat-skeleton/
 - Do **not commit secrets** (certs, private keys, salts, `.env` values).
 - Your commits must reflect progressive development — at least **10 meaningful commits**.
 
+## 📖 Usage
+
+### Registration Flow
+1. Start the server
+2. Start the client
+3. Choose option "1" for registration
+4. Enter email, username, and password
+5. Credentials are encrypted and sent to server
+6. Server stores salted password hash in MySQL
+
+### Login Flow
+1. Start the server
+2. Start the client
+3. Choose option "2" for login
+4. Enter email and password
+5. Server verifies credentials against stored hash
+6. Upon success, session key is established via DH
+
+### Chat Flow
+1. After successful login, chat session begins
+2. Type messages and press Enter
+3. Each message is:
+   - Encrypted with AES-128
+   - Signed with RSA
+   - Protected against replay with sequence numbers
+4. Type "exit", "quit", or "bye" to end session
+5. Session receipt is generated for non-repudiation
+
+### Sample Input/Output
+
+**Server Output:**
+```
+[+] Server initialized
+    Listening on: localhost:9999
+[*] Waiting for connections...
+[*] New connection from ('127.0.0.1', 54321)
+[*] Received HELLO from client
+[+] Client certificate validated
+    CN: client.local
+[+] Sent SERVER_HELLO
+[*] Login request: user@example.com
+[+] Login successful: user@example.com
+[+] Session key established
+[1] Client: Hello, this is a secure message!
+```
+
+**Client Output:**
+```
+[+] Client initialized
+[*] Connecting to localhost:9999...
+[+] Connected to server
+[+] Sent HELLO with certificate
+[+] Server certificate validated
+    CN: server.local
+
+1. Register
+2. Login
+Choose (1/2): 2
+
+=== LOGIN ===
+Email: user@example.com
+Password: ********
+[+] Login successful
+
+=== SECURE CHAT ===
+Type your messages (type 'exit' to quit)
+--------------------------------------------------
+You: Hello, this is a secure message!
+You: exit
+
+[+] Received session receipt from server
+    Transcript hash: a1b2c3d4...
+[+] Receipt signature valid
+```
+
 ## 🧾 Deliverables
 
 When submitting on Google Classroom (GCR):
@@ -99,8 +215,8 @@ When submitting on Google Classroom (GCR):
 1. A ZIP of your **GitHub fork** (repository).
 2. MySQL schema dump and a few sample records.
 3. Updated **README.md** explaining setup, usage, and test outputs.
-4. `RollNumber-FullName-Report-A02.docx`
-5. `RollNumber-FullName-TestReport-A02.docx`
+4. `22I-0743-SalmanAhmed-Report-A02.docx`
+5. `22I-0743-SalmanAhmed-TestReport-A02.docx`
 
 ## 🧪 Test Evidence Checklist
 
