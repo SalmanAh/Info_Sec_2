@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables (contains secrets)
+.env
+
+# PKI Certificates and Keys (NEVER commit these!)
+certs/
+*.pem
+*.key
+*.crt
+*.csr
+
+# Transcripts (contain session data)
+transcripts/
+*.txt
+
+# Database dumps (may contain sensitive data)
+*.sql
+database_dump.sql
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Wireshark captures
+*.pcap
+*.pcapng
+
+# Test outputs
+test_output/
+evidence/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
